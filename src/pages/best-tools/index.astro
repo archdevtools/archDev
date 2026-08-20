@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const reviews = (await getCollection('best-tools')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+function stars(rating: number) {
+  return '★'.repeat(rating) + '☆'.repeat(5 - rating);
+}
+---
+<BaseLayout title="Best Tools" description="Hand-picked, deeply reviewed tool recommendations from ArchDevTools.">
+  <section class="mx-auto max-w-6xl px-6 py-16">
+    <span class="section-eyebrow">// curated, not comprehensive</span>
+    <h1 class="text-3xl font-bold sm:text-4xl">Best Tools</h1>
+    <p class="mt-3 max-w-2xl text-text-secondary-light dark:text-text-secondary">
+      Everything in the directory is catalogued. These are the ones that earned
+      a full write-up — deep reviews with setup notes, trade-offs, and a
+      straight verdict, not a features list.
+    </p>
+
+    <div class="mt-10 grid gap-6 sm:grid-cols-2">
+      {reviews.map((r) => (
+        <a href={`/best-tools/${r.slug}/`} class="card group block">
+          <div class="flex items-center justify-between gap-3">
+            <span class="tag-pill">{r.data.tool}</span>
+            <span class="font-mono text-sm text-accent-purple" title={`${r.data.rating}/5`}>{stars(r.data.rating)}</span>
+          </div>
+          <h3 class="mt-3 text-xl font-semibold group-hover:text-accent-purple transition-colors">{r.data.title}</h3>
+          <p class="mt-2 text-sm text-text-secondary-light dark:text-text-secondary">{r.data.description}</p>
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            {r.data.recommendations.slice(0, 2).map((rec: string) => <span class="tag-pill">{rec}</span>)}
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

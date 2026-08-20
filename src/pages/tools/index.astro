@@ -1,0 +1,116 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import { getCollection } from 'astro:content';
+
+const allTools = (await getCollection('tools')).sort((a, b) =>
+  a.data.title.localeCompare(b.data.title)
+);
+
+const categories = [...new Set(allTools.flatMap((t) => t.data.categories))].sort();
+---
+<BaseLayout title="Tools Directory" description="Self-hosted alternatives and open-source tools, evaluated for software architects and tech leads.">
+  <section class="mx-auto max-w-6xl px-6 py-16">
+    <span class="section-eyebrow">// {allTools.length} tools catalogued</span>
+    <h1 class="text-3xl font-bold sm:text-4xl">Tools Directory</h1>
+    <p class="mt-3 max-w-2xl text-text-secondary-light dark:text-text-secondary">
+      Self-hosted alternatives and open-source tools, filtered by category and
+      hosting model. Every entry lists what it's actually best for.
+    </p>
+
+    <div class="mt-8 flex flex-wrap items-end gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-bg-secondary p-4">
+      <div class="flex flex-col gap-1.5">
+        <label for="categoryFilter" class="font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">Category</label>
+        <select id="categoryFilter" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm">
+          <option value="">All</option>
+          {categories.map((c) => <option value={c}>{c}</option>)}
+        </select>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="hostingFilter" class="font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">Hosting</label>
+        <select id="hostingFilter" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm">
+          <option value="">All</option>
+          <option value="true">Self-hosted</option>
+          <option value="false">SaaS only</option>
+        </select>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="ossFilter" class="font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">License</label>
+        <select id="ossFilter" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm">
+          <option value="">All</option>
+          <option value="true">Open source</option>
+          <option value="false">Proprietary</option>
+        </select>
+      </div>
+      <div class="flex flex-1 min-w-[200px] flex-col gap-1.5">
+        <label for="searchFilter" class="font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">Search</label>
+        <input id="searchFilter" type="text" placeholder="terraform, backstage, kong…" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+      </div>
+    </div>
+
+    <p class="mt-6 text-sm text-text-secondary-light dark:text-text-secondary">
+      <span id="resultCount">{allTools.length}</span> tools matching
+    </p>
+
+    <div id="toolsGrid" class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {allTools.map((tool) => (
+        <div
+          class="tool-item"
+          data-category={tool.data.categories.join('|')}
+          data-self-hosted={String(tool.data.selfHosted)}
+          data-open-source={String(tool.data.openSource)}
+          data-name={tool.data.title.toLowerCase()}
+        >
+          <ToolCard
+            title={tool.data.title}
+            description={tool.data.description}
+            url={tool.data.url}
+            slug={tool.slug}
+            categories={tool.data.categories}
+            selfHosted={tool.data.selfHosted}
+            openSource={tool.data.openSource}
+            pricing={tool.data.pricing}
+          />
+        </div>
+      ))}
+    </div>
+
+    <p id="noResults" class="hidden mt-8 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-text-secondary-light dark:text-text-secondary">
+      No tools match those filters.
+    </p>
+  </section>
+</BaseLayout>
+
+<script>
+  const categoryFilter = document.getElementById('categoryFilter') as HTMLSelectElement;
+  const hostingFilter = document.getElementById('hostingFilter') as HTMLSelectElement;
+  const ossFilter = document.getElementById('ossFilter') as HTMLSelectElement;
+  const searchFilter = document.getElementById('searchFilter') as HTMLInputElement;
+  const items = Array.from(document.querySelectorAll<HTMLElement>('.tool-item'));
+  const resultCount = document.getElementById('resultCount')!;
+  const noResults = document.getElementById('noResults')!;
+
+  function apply() {
+    const cat = categoryFilter.value;
+    const hosting = hostingFilter.value;
+    const oss = ossFilter.value;
+    const q = searchFilter.value.trim().toLowerCase();
+    let visible = 0;
+
+    items.forEach((item) => {
+      let show = true;
+      if (cat && !item.dataset.category?.split('|').includes(cat)) show = false;
+      if (hosting && item.dataset.selfHosted !== hosting) show = false;
+      if (oss && item.dataset.openSource !== oss) show = false;
+      if (q && !item.textContent?.toLowerCase().includes(q)) show = false;
+      item.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+
+    resultCount.textContent = String(visible);
+    noResults.classList.toggle('hidden', visible !== 0);
+  }
+
+  [categoryFilter, hostingFilter, ossFilter].forEach((el) => el.addEventListener('change', apply));
+  searchFilter.addEventListener('keyup', apply);
+</script>

@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const perks = [
+  'New tools added to the directory, before they show up anywhere else',
+  'Field notes on architecture decisions and tool trade-offs',
+  'Occasional deep-dive reviews before they are published on the site',
+  'No spam, no growth-hacking — unsubscribe in one click'
+];
+---
+<BaseLayout title="Newsletter" description="Get new tools, field notes, and self-hosting write-ups from ArchDevTools, via Substack.">
+  <section class="mx-auto max-w-2xl px-6 py-16 text-center">
+    <span class="section-eyebrow justify-center flex">// stay in the loop</span>
+    <h1 class="text-3xl font-bold sm:text-4xl">The ArchDevTools Newsletter</h1>
+    <p class="mt-4 text-text-secondary-light dark:text-text-secondary">
+      Sent when there's something worth sending — new tools, field notes,
+      and the occasional deep-dive review. Hosted on Substack.
+    </p>
+
+    <a
+      href="https://archdevtools.substack.com"
+      target="_blank"
+      rel="noopener"
+      class="btn-primary mt-8 inline-flex"
+    >
+      Subscribe on Substack
+    </a>
+
+    <div class="mt-12 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-bg-secondary p-6 text-left">
+      <h2 class="font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">What you get</h2>
+      <ul class="mt-4 space-y-3">
+        {perks.map((p) => (
+          <li class="flex items-start gap-2 text-sm">
+            <span class="mt-0.5 text-accent-cyan">→</span>
+            <span>{p}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <p class="mt-8 text-sm text-text-secondary-light dark:text-text-secondary">
+      Prefer to browse first?
+      <a href="https://archdevtools.substack.com/archive" target="_blank" rel="noopener" class="text-accent-cyan hover:underline">
+        Read past issues in the archive →
+      </a>
+    </p>
+  </section>
+</BaseLayout>

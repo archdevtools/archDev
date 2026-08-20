@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const values = [
+  { title: 'Transparency', body: 'Affiliate links are marked, sponsorships are disclosed, and reviews say where a tool falls short, not just where it wins.' },
+  { title: 'Community', body: 'The tools directory grows from submissions, not just one person\'s stack. Credit goes to whoever found the tool first.' },
+  { title: 'Quality', body: 'Every listing gets an honest look before it\'s published — no auto-generated filler entries padding out a category count.' },
+  { title: 'Openness', body: 'Self-hosted and open-source options are surfaced right alongside SaaS, with the actual trade-offs, not just the SaaS pitch.' }
+];
+---
+<BaseLayout title="About" description="Why ArchDevTools exists, what it stands for, and how to contribute.">
+  <section class="mx-auto max-w-3xl px-6 py-16">
+    <span class="section-eyebrow">// why this exists</span>
+    <h1 class="text-3xl font-bold sm:text-4xl">About ArchDevTools</h1>
+
+    <div class="prose-content mt-6">
+      <p>
+        ArchDevTools started from a familiar problem: evaluating a new tool
+        for a team means opening fifteen tabs, reading pricing pages that
+        obscure the actual cost, and finding out what self-hosting really
+        involves three weeks after the decision's already been made.
+      </p>
+      <p>
+        This is an attempt at the reference that should already exist — a
+        directory of self-hosted alternatives and open-source tools, written
+        for architects and tech leads who have to live with the decision,
+        not for a general audience skimming a listicle.
+      </p>
+
+      <h2>Values</h2>
+    </div>
+
+    <div class="mt-6 grid gap-5 sm:grid-cols-2">
+      {values.map((v) => (
+        <div class="card">
+          <h3 class="text-lg font-semibold">{v.title}</h3>
+          <p class="mt-2 text-sm text-text-secondary-light dark:text-text-secondary">{v.body}</p>
+        </div>
+      ))}
+    </div>
+
+    <div class="prose-content mt-10">
+      <h2>Who's behind this</h2>
+      <p>
+        ArchDevTools is run by Ashish — built and maintained as a working
+        reference, not a full-time media operation. Reviews reflect actual
+        hands-on use, not a vendor briefing.
+      </p>
+
+      <h2>How to contribute</h2>
+      <p>
+        Found a tool that belongs in the directory? Think an existing entry
+        is wrong or out of date? The <a href="/community/">Community page</a>
+        covers how submissions work — short version: open a GitHub issue,
+        it gets reviewed, and you get credit if it's added.
+      </p>
+    </div>
+
+    <div class="mt-10 flex flex-wrap gap-4">
+      <a href="/community/" class="btn-primary">Submit a tool</a>
+      <a href="/newsletter/" class="btn-secondary">Get the newsletter</a>
+    </div>
+  </section>
+</BaseLayout>

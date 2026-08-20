@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const options = [
+  { name: 'Ko-fi', body: 'One-time support, no account needed.', href: 'https://ko-fi.com/archdevtools', cta: 'Buy a coffee' },
+  { name: 'GitHub Sponsors', body: 'Recurring monthly support, billed through GitHub.', href: 'https://github.com/sponsors/archdevtools', cta: 'Sponsor on GitHub' },
+  { name: 'Buy Me a Coffee', body: 'One-time or recurring, your choice.', href: 'https://www.buymeacoffee.com/archdevtools', cta: 'Support' },
+  { name: 'Substack (paid tier)', body: 'Monthly support bundled with the newsletter subscription.', href: 'https://archdevtools.substack.com/subscribe', cta: 'Subscribe' }
+];
+
+const breakdown = [
+  { label: 'Content creation & research', pct: 50 },
+  { label: 'Community tools & infrastructure', pct: 30 },
+  { label: 'Hosting & domain costs', pct: 20 }
+];
+---
+<BaseLayout title="Donate" description="Support ArchDevTools — where the money goes, and how to help.">
+  <section class="mx-auto max-w-3xl px-6 py-16">
+    <span class="section-eyebrow">// keep this ad-free</span>
+    <h1 class="text-3xl font-bold sm:text-4xl">Support ArchDevTools</h1>
+    <p class="mt-4 text-text-secondary-light dark:text-text-secondary">
+      The core content stays free and ad-free, always. If it's been useful,
+      here's how to help keep it that way.
+    </p>
+
+    <div class="mt-8 grid gap-5 sm:grid-cols-2">
+      {options.map((o) => (
+        <div class="card flex flex-col">
+          <h3 class="text-lg font-semibold">{o.name}</h3>
+          <p class="mt-2 flex-1 text-sm text-text-secondary-light dark:text-text-secondary">{o.body}</p>
+          <a href={o.href} target="_blank" rel="noopener" class="btn-secondary mt-4 justify-center">{o.cta}</a>
+        </div>
+      ))}
+    </div>
+
+    <div class="mt-12">
+      <h2 class="font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">Where it goes</h2>
+      <div class="mt-4 space-y-4">
+        {breakdown.map((b) => (
+          <div>
+            <div class="flex justify-between text-sm">
+              <span>{b.label}</span>
+              <span class="font-mono">{b.pct}%</span>
+            </div>
+            <div class="mt-1.5 h-2 rounded-full bg-slate-200 dark:bg-slate-800">
+              <div class="h-2 rounded-full bg-gradient-brand" style={`width: ${b.pct}%`}></div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <p class="mt-10 text-sm text-text-secondary-light dark:text-text-secondary">
+      Would rather contribute without spending anything? <a href="/community/" class="text-accent-cyan hover:underline">Submitting a tool</a> or sharing a post helps just as much.
+    </p>
+  </section>
+</BaseLayout>

@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const steps = [
+  { title: 'Open a GitHub issue', body: 'Use the "Tool submission" template in the archdevtools repo — name, URL, why it belongs in the directory.' },
+  { title: 'It gets reviewed', body: 'Every submission gets an honest look before publishing — no auto-approval, no pay-to-list.' },
+  { title: 'You get credit', body: 'Published entries link back to the GitHub handle that submitted them, right on the tool page.' }
+];
+---
+<BaseLayout title="Community" description="How tool submissions work, and where community recommendations come from.">
+  <section class="mx-auto max-w-3xl px-6 py-16">
+    <span class="section-eyebrow">// built with the people who use it</span>
+    <h1 class="text-3xl font-bold sm:text-4xl">Community</h1>
+    <p class="mt-4 text-text-secondary-light dark:text-text-secondary">
+      The directory grows fastest when it's not just one person's stack.
+      Found something that belongs here? Here's how it gets added.
+    </p>
+
+    <div class="mt-10 space-y-6">
+      {steps.map((s, i) => (
+        <div class="flex gap-4">
+          <div class="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-gradient-brand text-sm font-bold text-white">
+            {i + 1}
+          </div>
+          <div>
+            <h3 class="font-semibold">{s.title}</h3>
+            <p class="mt-1 text-sm text-text-secondary-light dark:text-text-secondary">{s.body}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="mt-10 flex flex-wrap gap-4">
+      <a href="https://github.com/archdevtools/archdevtools/issues/new?template=tool-submission.md" target="_blank" rel="noopener" class="btn-primary">
+        Submit a tool on GitHub
+      </a>
+      <a href="/tools/" class="btn-secondary">Browse the directory first</a>
+    </div>
+
+    <div class="prose-content mt-12">
+      <h2>What makes a good submission</h2>
+      <p>
+        Self-hosted alternatives to popular SaaS tools, genuinely useful
+        open-source dev/infra tools, or a correction to something already
+        listed — pricing changed, a project went proprietary, a better
+        alternative exists now. Vendor self-submissions are welcome too,
+        as long as they're disclosed as such.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

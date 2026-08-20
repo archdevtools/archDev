@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import ToolCard from '../components/ToolCard.astro';
+import BlogCard from '../components/BlogCard.astro';
+import CTA from '../components/CTA.astro';
+import { getCollection } from 'astro:content';
+
+const allTools = await getCollection('tools');
+const featuredTools = allTools.slice(0, 6);
+
+const allPosts = (await getCollection('blog')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const recentPosts = allPosts.slice(0, 3);
+---
+<BaseLayout title="Home">
+  <Hero />
+
+  <section class="mx-auto max-w-6xl px-6 py-16">
+    <div class="flex items-end justify-between gap-4">
+      <div>
+        <span class="section-eyebrow">// featured</span>
+        <h2 class="text-2xl font-bold sm:text-3xl">Tools worth knowing about</h2>
+      </div>
+      <a href="/tools/" class="hidden text-sm text-accent-cyan hover:underline sm:block">Browse all tools →</a>
+    </div>
+    <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {featuredTools.map((tool) => (
+        <ToolCard
+          title={tool.data.title}
+          description={tool.data.description}
+          url={tool.data.url}
+          slug={tool.slug}
+          categories={tool.data.categories}
+          selfHosted={tool.data.selfHosted}
+          openSource={tool.data.openSource}
+          pricing={tool.data.pricing}
+        />
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-6 py-16">
+    <div class="flex items-end justify-between gap-4">
+      <div>
+        <span class="section-eyebrow">// field notes</span>
+        <h2 class="text-2xl font-bold sm:text-3xl">Recent from the blog</h2>
+      </div>
+      <a href="/blog/" class="hidden text-sm text-accent-cyan hover:underline sm:block">Read all posts →</a>
+    </div>
+    <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {recentPosts.map((post) => (
+        <BlogCard
+          title={post.data.title}
+          description={post.data.description}
+          date={post.data.date}
+          slug={post.slug}
+          tags={post.data.tags}
+        />
+      ))}
+    </div>
+  </section>
+
+  <CTA
+    eyebrow="// stay in the loop"
+    heading="Get the newsletter"
+    body="New tools, field notes, and self-hosting write-ups. No spam, unsubscribe anytime."
+    primaryLabel="Subscribe on Substack"
+    primaryHref="/newsletter/"
+    secondaryLabel="Support the project"
+    secondaryHref="/donate/"
+  />
+</BaseLayout>

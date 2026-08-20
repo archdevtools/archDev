@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-bg-light text-text-primary-light dark:bg-bg-primary dark:text-text-primary;
+    @apply font-sans transition-colors duration-200;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display font-bold tracking-tight;
+  }
+
+  ::selection {
+    @apply bg-accent-purple/30;
+  }
+}
+
+@layer components {
+  .gradient-text {
+    @apply bg-gradient-brand bg-clip-text text-transparent;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center gap-2 rounded-lg px-6 py-3 font-semibold text-white;
+    @apply bg-gradient-brand hover:opacity-90 transition-opacity;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 rounded-lg px-6 py-3 font-semibold;
+    @apply border border-slate-300 dark:border-slate-700;
+    @apply text-text-primary-light dark:text-text-primary;
+    @apply hover:border-accent-purple hover:text-accent-purple transition-colors;
+  }
+
+  .card {
+    @apply rounded-xl border p-6 transition-all;
+    @apply bg-white border-slate-200 hover:border-accent-purple/50 hover:shadow-lg;
+    @apply dark:bg-bg-secondary dark:border-slate-800 dark:hover:border-accent-purple/50 dark:hover:shadow-accent-purple/5;
+  }
+
+  .tag-pill {
+    @apply inline-block rounded-full px-2.5 py-1 text-xs font-mono uppercase tracking-wide;
+    @apply bg-slate-100 text-text-secondary-light dark:bg-slate-800 dark:text-text-secondary;
+  }
+
+  .tag-pill.self-hosted {
+    @apply bg-state-success/10 text-state-success;
+  }
+
+  .tag-pill.open-source {
+    @apply bg-accent-cyan/10 text-accent-cyan;
+  }
+
+  .section-eyebrow {
+    @apply font-mono text-xs uppercase tracking-widest text-accent-purple mb-3 block;
+  }
+
+  .prose-content h2 {
+    @apply text-2xl mt-10 mb-4;
+  }
+  .prose-content h3 {
+    @apply text-xl mt-8 mb-3;
+  }
+  .prose-content p, .prose-content li {
+    @apply text-text-secondary-light dark:text-text-secondary leading-relaxed mb-4;
+  }
+  .prose-content a {
+    @apply text-accent-cyan hover:underline;
+  }
+  .prose-content code {
+    @apply font-mono text-sm bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded;
+  }
+  .prose-content pre {
+    @apply bg-bg-secondary text-text-primary p-4 rounded-lg overflow-x-auto mb-6 border border-slate-800;
+  }
+  .prose-content pre code {
+    @apply bg-transparent p-0;
+  }
+  .prose-content blockquote {
+    @apply border-l-4 border-accent-purple pl-4 italic text-text-secondary-light dark:text-text-secondary my-6;
+  }
+}

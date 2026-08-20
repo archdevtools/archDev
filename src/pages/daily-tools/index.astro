@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const allTools = await getCollection('tools');
+const dailyTools = allTools
+  .filter((t) => t.data.categories.includes('Daily Dev Tools'))
+  .sort((a, b) => a.data.title.localeCompare(b.data.title));
+---
+<BaseLayout title="Daily Dev Tools" description="The apps developers actually reach for every day — editors, terminals, launchers, and local dev tooling.">
+  <section class="mx-auto max-w-6xl px-6 py-16">
+    <span class="section-eyebrow">// not infra — just what's open on your machine right now</span>
+    <h1 class="text-3xl font-bold sm:text-4xl">Daily Dev Tools</h1>
+    <p class="mt-3 max-w-2xl text-text-secondary-light dark:text-text-secondary">
+      Separate from the self-hosted infrastructure directory — this is the
+      everyday toolkit: editors, terminals, launchers, and the local
+      utilities that end up open on every developer's machine.
+    </p>
+
+    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {dailyTools.map((tool) => (
+        <a href={`/tools/${tool.slug}/`} class="card group flex flex-col">
+          <div class="flex items-start justify-between gap-3">
+            <h3 class="text-lg font-semibold group-hover:text-accent-purple transition-colors">{tool.data.title}</h3>
+          </div>
+          <p class="mt-2 flex-1 text-sm text-text-secondary-light dark:text-text-secondary">{tool.data.description}</p>
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            {tool.data.openSource && <span class="tag-pill open-source">Open source</span>}
+            {!tool.data.openSource && <span class="tag-pill">Proprietary</span>}
+            {tool.data.tags.slice(0, 2).map((t: string) => <span class="tag-pill">{t}</span>)}
+          </div>
+          {tool.data.pricing && <p class="mt-3 text-xs font-mono text-text-secondary-light dark:text-text-secondary">{tool.data.pricing}</p>}
+        </a>
+      ))}
+    </div>
+
+    <p class="mt-10 text-sm text-text-secondary-light dark:text-text-secondary">
+      Think something's missing from this list?
+      <a href="/community/" class="text-accent-cyan hover:underline">Submit it →</a>
+    </p>
+  </section>
+</BaseLayout>
