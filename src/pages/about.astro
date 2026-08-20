@@ -12,49 +12,50 @@ const values = [
   <section class="mx-auto max-w-3xl px-6 py-16">
     <span class="section-eyebrow">// why this exists</span>
     <h1 class="text-3xl font-bold sm:text-4xl">About ArchDevTools</h1>
+	 <div class="prose-content mt-10">
+	 <p>
+		ArchDevTools started from a familiar frustration: evaluating a new tool for a team
+		meant opening fifteen tabs, digging through pricing pages that obscure the real cost,
+		and discovering what self‑hosting truly involves only weeks after the decision was made.
+	  </p>
+	  <p>
+		This is an attempt at the reference that should already exist — a directory of
+		self‑hosted alternatives and open‑source tools, written for architects and tech leads
+		who have to live with the decision, not for a general audience skimming a listicle.
+	  </p>
+	  <p>
+		Alongside the directory, we also provide a growing set of <strong>common developer
+		utilities</strong> available freely — like encoder/decoder tools, a JWT token reader,
+		and more everyday helpers that make technical work smoother.
+	  </p>
 
-    <div class="prose-content mt-6">
-      <p>
-        ArchDevTools started from a familiar problem: evaluating a new tool
-        for a team means opening fifteen tabs, reading pricing pages that
-        obscure the actual cost, and finding out what self-hosting really
-        involves three weeks after the decision's already been made.
-      </p>
-      <p>
-        This is an attempt at the reference that should already exist — a
-        directory of self-hosted alternatives and open-source tools, written
-        for architects and tech leads who have to live with the decision,
-        not for a general audience skimming a listicle.
-      </p>
+	  <h2>Values</h2>
+	</div>
 
-      <h2>Values</h2>
-    </div>
+	<div class="mt-6 grid gap-5 sm:grid-cols-2">
+	  {values.map((v) => (
+		<div class="card">
+		  <h3 class="text-lg font-semibold">{v.title}</h3>
+		  <p class="mt-2 text-sm text-text-secondary-light dark:text-text-secondary">{v.body}</p>
+		</div>
+	  ))}
+	</div>
 
-    <div class="mt-6 grid gap-5 sm:grid-cols-2">
-      {values.map((v) => (
-        <div class="card">
-          <h3 class="text-lg font-semibold">{v.title}</h3>
-          <p class="mt-2 text-sm text-text-secondary-light dark:text-text-secondary">{v.body}</p>
-        </div>
-      ))}
-    </div>
+	<div class="prose-content mt-10">
+	  <h2>Who's behind this</h2>
+	  <p>
+		ArchDevTools is run by Tech Leads/Architects — built and maintained as a working
+		reference, not a full‑time media operation. Reviews reflect actual hands‑on use,
+		not a vendor briefing.
+	  </p>
 
-    <div class="prose-content mt-10">
-      <h2>Who's behind this</h2>
-      <p>
-        ArchDevTools is run by Tech Leads/Architects — built and maintained as a working
-        reference, not a full-time media operation. Reviews reflect actual
-        hands-on use, not a vendor briefing.
-      </p>
-
-      <h2>How to contribute</h2>
-      <p>
-        Found a tool that belongs in the directory? Think an existing entry
-        is wrong or out of date? The <a href="/community/">Community page</a>
-        covers how submissions work — short version: open a GitHub issue,
-        it gets reviewed, and you get credit if it's added.
-      </p>
-    </div>
+	  <h2>How to contribute</h2>
+	  <p>
+		Found a tool that belongs in the directory? Think an existing entry is wrong or out of date?
+		The <a href="/community/">Community page</a> covers how submissions work — short version:
+		open a GitHub issue, it gets reviewed, and you get credit if it's added.
+	  </p>
+	</div>
 
     <div class="mt-10 flex flex-wrap gap-4">
       <a href="/community/" class="btn-primary">Submit a tool</a>

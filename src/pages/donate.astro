@@ -2,10 +2,10 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const options = [
-  { name: 'Ko-fi', body: 'One-time support, no account needed.', href: 'https://ko-fi.com/archdevtools', cta: 'Buy a coffee' },
-  { name: 'GitHub Sponsors', body: 'Recurring monthly support, billed through GitHub.', href: 'https://github.com/sponsors/archdevtools', cta: 'Sponsor on GitHub' },
-  { name: 'Buy Me a Coffee', body: 'One-time or recurring, your choice.', href: 'https://www.buymeacoffee.com/archdevtools', cta: 'Support' },
-  { name: 'Substack (paid tier)', body: 'Monthly support bundled with the newsletter subscription.', href: 'https://archdevtools.substack.com/subscribe', cta: 'Subscribe' }
+  { name: 'Ko-fi', body: 'One-time or recurring, your choice.', href: 'https://ko-fi.com/Z8X225FH49', cta: 'Buy a coffee', logo: 'https://storage.ko-fi.com/cdn/kofi6.png?v=6'},
+  { name: 'GitHub Sponsors', body: 'Recurring monthly support, billed through GitHub.', href: 'https://github.com/sponsors/archdevtools', cta: 'Sponsor on GitHub', logo: 'https://github.githubassets.com/assets/mona-e50f14d05e4b.png' },
+  { name: 'Bondin (₹)', body: 'Support as you wish.', href: 'https://bondin.io/archdevtools/support', cta: 'Support through ₹' , logo: 'https://bondin.io/images/logo.png'},
+  { name: 'Substack (paid tier)', body: 'Monthly support bundled with the newsletter subscription.', href: 'https://archdevtools.substack.com/subscribe', cta: 'Subscribe' , logo: 'https://www.bluehost.com/blog/wp-content/uploads/2021/07/Substack-official-logo-1.png'}
 ];
 
 const breakdown = [
@@ -25,11 +25,18 @@ const breakdown = [
 
     <div class="mt-8 grid gap-5 sm:grid-cols-2">
       {options.map((o) => (
-        <div class="card flex flex-col">
-          <h3 class="text-lg font-semibold">{o.name}</h3>
-          <p class="mt-2 flex-1 text-sm text-text-secondary-light dark:text-text-secondary">{o.body}</p>
-          <a href={o.href} target="_blank" rel="noopener" class="btn-secondary mt-4 justify-center">{o.cta}</a>
-        </div>
+        <div class="card flex flex-col items-center text-center">
+		  {o.logo && (
+			<img src={o.logo} alt={o.name} class="h-8 mb-2" />
+		  )}
+		  <h3 class="text-lg font-semibold">{o.name}</h3>
+		  <p class="mt-2 flex-1 text-sm text-text-secondary-light dark:text-text-secondary">
+			{o.body}
+		  </p>
+		  <a href={o.href} target="_blank" rel="noopener" class="btn-secondary mt-4 justify-center">
+			{o.cta}
+		  </a>
+    </div>
       ))}
     </div>
 
