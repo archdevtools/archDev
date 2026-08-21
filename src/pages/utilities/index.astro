@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const utilities = [
+  { slug: 'uuid-generator', title: 'UUID Generator', description: 'Generate v4 UUIDs, one at a time or in bulk.' },
+  { slug: 'jwt-decoder', title: 'JWT Decoder', description: 'Decode a JWT\u2019s header and payload. Runs entirely in your browser \u2014 nothing is sent anywhere.' },
+  { slug: 'base64', title: 'Base64 Encode / Decode', description: 'Convert text to and from Base64.' },
+  { slug: 'url-encoder', title: 'URL Encoder / Decoder', description: 'Percent-encode or decode a URL or query string.' },
+  { slug: 'json-formatter', title: 'JSON Formatter & Validator', description: 'Pretty-print, minify, and validate JSON.' },
+  { slug: 'hash-generator', title: 'Hash Generator', description: 'Generate SHA-1, SHA-256, or SHA-512 hashes of text.' },
+  { slug: 'timestamp-converter', title: 'Timestamp Converter', description: 'Convert between Unix timestamps and human-readable dates.' },
+  { slug: 'color-converter', title: 'Color Converter', description: 'Convert colors between HEX, RGB, and HSL.' },
+  { slug: 'regex-tester', title: 'Regex Tester', description: 'Test a regular expression against sample text, with matches highlighted.' }
+];
+---
+<BaseLayout title="Utilities" description="Small dev utilities - UUID generator, JWT decoder, hash generator, and more. All client-side, nothing leaves your browser.">
+  <section class="mx-auto max-w-6xl px-6 py-16">
+    <span class="section-eyebrow">// quick tools, zero setup</span>
+    <h1 class="text-3xl font-bold sm:text-4xl">Utilities</h1>
+    <p class="mt-3 max-w-2xl text-text-secondary-light dark:text-text-secondary">
+      Small tools for daily dev work - UUIDs, JWTs, hashes, timestamps. 
+	  Everything runs client-side in your browser; nothing is sent to a server.
+    </p>
+
+    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {utilities.map((u) => (
+        <a href={`/utilities/${u.slug}/`} class="card group block">
+          <h3 class="text-lg font-semibold group-hover:text-accent-purple transition-colors">{u.title}</h3>
+          <p class="mt-2 text-sm text-text-secondary-light dark:text-text-secondary">{u.description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

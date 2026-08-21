@@ -1,0 +1,74 @@
+---
+import UtilityLayout from '../../layouts/UtilityLayout.astro';
+---
+<UtilityLayout title="UUID Generator" description="Generate v4 UUIDs, one at a time or in bulk. Runs entirely in your browser.">
+  <div class="card">
+    <div class="flex flex-wrap items-end gap-4">
+      <div class="flex flex-col gap-1.5">
+        <label for="count" class="font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">How many</label>
+        <input id="count" type="number" min="1" max="1000" value="1" class="w-28 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label class="font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">Format</label>
+        <select id="format" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm">
+          <option value="lower">lowercase</option>
+          <option value="upper">UPPERCASE</option>
+          <option value="nodash">no dashes</option>
+        </select>
+      </div>
+      <button id="generate" class="btn-primary">Generate</button>
+      <button id="copy" class="btn-secondary">Copy all</button>
+    </div>
+
+    <textarea
+      id="output"
+      readonly
+      rows="10"
+      class="mt-5 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-bg-primary p-4 font-mono text-sm"
+      placeholder="Generated UUIDs will appear here…"
+    ></textarea>
+    <p id="copyStatus" class="mt-2 h-4 text-sm text-state-success"></p>
+  </div>
+</UtilityLayout>
+
+<script>
+  function generateUUID(): string {
+    if ('randomUUID' in crypto) return crypto.randomUUID();
+    // Fallback for environments without crypto.randomUUID
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+      const r = (Math.random() * 16) | 0;
+      const v = c === 'x' ? r : (r & 0x3) | 0x8;
+      return v.toString(16);
+    });
+  }
+
+  const countInput = document.getElementById('count') as HTMLInputElement;
+  const formatSelect = document.getElementById('format') as HTMLSelectElement;
+  const output = document.getElementById('output') as HTMLTextAreaElement;
+  const copyStatus = document.getElementById('copyStatus') as HTMLElement;
+
+  function applyFormat(uuid: string, format: string): string {
+    if (format === 'upper') return uuid.toUpperCase();
+    if (format === 'nodash') return uuid.replace(/-/g, '');
+    return uuid;
+  }
+
+  function generate() {
+    const n = Math.min(1000, Math.max(1, parseInt(countInput.value, 10) || 1));
+    const format = formatSelect.value;
+    const lines: string[] = [];
+    for (let i = 0; i < n; i++) lines.push(applyFormat(generateUUID(), format));
+    output.value = lines.join('\n');
+    copyStatus.textContent = '';
+  }
+
+  document.getElementById('generate')?.addEventListener('click', generate);
+  document.getElementById('copy')?.addEventListener('click', async () => {
+    if (!output.value) return;
+    await navigator.clipboard.writeText(output.value);
+    copyStatus.textContent = 'Copied to clipboard.';
+    setTimeout(() => (copyStatus.textContent = ''), 2000);
+  });
+
+  generate();
+</script>

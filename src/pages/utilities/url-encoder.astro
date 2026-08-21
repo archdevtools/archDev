@@ -1,0 +1,69 @@
+---
+import UtilityLayout from '../../layouts/UtilityLayout.astro';
+---
+<UtilityLayout title="URL Encoder / Decoder" description="Percent-encode or decode a URL or query string, entirely in your browser.">
+  <div class="card">
+    <div class="flex gap-2">
+      <button id="modeEncode" class="btn-secondary" data-mode="encode">Encode</button>
+      <button id="modeDecode" class="btn-secondary" data-mode="decode">Decode</button>
+    </div>
+
+    <label for="input" class="mt-5 block font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">Input</label>
+    <textarea id="input" rows="5" class="mt-1.5 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-bg-primary p-4 font-mono text-sm" placeholder="https://example.com/search?q=hello world"></textarea>
+
+    <label for="output" class="mt-4 block font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">Output</label>
+    <textarea id="output" rows="5" readonly class="mt-1.5 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-bg-primary p-4 font-mono text-sm"></textarea>
+
+    <div class="mt-3 flex items-center gap-4">
+      <button id="copy" class="btn-secondary">Copy output</button>
+      <p id="errorMsg" class="text-sm text-state-error"></p>
+      <p id="copyStatus" class="text-sm text-state-success"></p>
+    </div>
+  </div>
+</UtilityLayout>
+
+<script>
+  let mode: 'encode' | 'decode' = 'encode';
+  const input = document.getElementById('input') as HTMLTextAreaElement;
+  const output = document.getElementById('output') as HTMLTextAreaElement;
+  const errorMsg = document.getElementById('errorMsg') as HTMLElement;
+  const copyStatus = document.getElementById('copyStatus') as HTMLElement;
+  const modeEncode = document.getElementById('modeEncode') as HTMLButtonElement;
+  const modeDecode = document.getElementById('modeDecode') as HTMLButtonElement;
+
+  const active = '!bg-gradient-brand !text-white !border-0';
+
+  function setMode(m: 'encode' | 'decode') {
+    mode = m;
+    modeEncode.className = 'btn-secondary' + (m === 'encode' ? ' ' + active : '');
+    modeDecode.className = 'btn-secondary' + (m === 'decode' ? ' ' + active : '');
+    convert();
+  }
+
+  function convert() {
+    errorMsg.textContent = '';
+    const val = input.value;
+    if (!val) {
+      output.value = '';
+      return;
+    }
+    try {
+      output.value = mode === 'encode' ? encodeURIComponent(val) : decodeURIComponent(val);
+    } catch {
+      errorMsg.textContent = 'Couldn\u2019t decode that — check for malformed percent-encoding.';
+      output.value = '';
+    }
+  }
+
+  modeEncode.addEventListener('click', () => setMode('encode'));
+  modeDecode.addEventListener('click', () => setMode('decode'));
+  input.addEventListener('input', convert);
+  setMode('encode');
+
+  document.getElementById('copy')?.addEventListener('click', async () => {
+    if (!output.value) return;
+    await navigator.clipboard.writeText(output.value);
+    copyStatus.textContent = 'Copied.';
+    setTimeout(() => (copyStatus.textContent = ''), 2000);
+  });
+</script>

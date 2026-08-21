@@ -1,0 +1,77 @@
+---
+import UtilityLayout from '../../layouts/UtilityLayout.astro';
+---
+<UtilityLayout title="Timestamp Converter" description="Convert between Unix timestamps and human-readable dates.">
+  <div class="card">
+    <h3 class="font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">Unix timestamp → date</h3>
+    <div class="mt-2 flex flex-wrap items-center gap-3">
+      <input id="tsInput" type="text" placeholder="1735689600" class="w-48 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 font-mono text-sm" />
+      <select id="tsUnit" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm">
+        <option value="s">seconds</option>
+        <option value="ms">milliseconds</option>
+      </select>
+      <button id="tsNow" class="btn-secondary">Use current time</button>
+    </div>
+    <div id="tsResult" class="mt-3 space-y-1 font-mono text-sm text-text-primary-light dark:text-text-primary"></div>
+
+    <hr class="my-8 border-slate-200 dark:border-slate-800" />
+
+    <h3 class="font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">Date → Unix timestamp</h3>
+    <div class="mt-2 flex flex-wrap items-center gap-3">
+      <input id="dateInput" type="datetime-local" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+      <span class="text-xs text-text-secondary-light dark:text-text-secondary">interpreted in your local timezone</span>
+    </div>
+    <div id="dateResult" class="mt-3 space-y-1 font-mono text-sm text-text-primary-light dark:text-text-primary"></div>
+  </div>
+</UtilityLayout>
+
+<script>
+  const tsInput = document.getElementById('tsInput') as HTMLInputElement;
+  const tsUnit = document.getElementById('tsUnit') as HTMLSelectElement;
+  const tsResult = document.getElementById('tsResult') as HTMLElement;
+  const dateInput = document.getElementById('dateInput') as HTMLInputElement;
+  const dateResult = document.getElementById('dateResult') as HTMLElement;
+
+  function fromTimestamp() {
+    const raw = tsInput.value.trim();
+    if (!raw || isNaN(Number(raw))) {
+      tsResult.innerHTML = '';
+      return;
+    }
+    const n = Number(raw);
+    const ms = tsUnit.value === 's' ? n * 1000 : n;
+    const d = new Date(ms);
+    if (isNaN(d.getTime())) {
+      tsResult.innerHTML = '<p class="text-state-error">Not a valid timestamp.</p>';
+      return;
+    }
+    tsResult.innerHTML = `
+      <p>UTC: ${d.toUTCString()}</p>
+      <p>ISO 8601: ${d.toISOString()}</p>
+      <p>Local: ${d.toString()}</p>
+    `;
+  }
+
+  function fromDate() {
+    if (!dateInput.value) {
+      dateResult.innerHTML = '';
+      return;
+    }
+    const d = new Date(dateInput.value);
+    if (isNaN(d.getTime())) return;
+    dateResult.innerHTML = `
+      <p>Seconds: ${Math.floor(d.getTime() / 1000)}</p>
+      <p>Milliseconds: ${d.getTime()}</p>
+    `;
+  }
+
+  tsInput.addEventListener('input', fromTimestamp);
+  tsUnit.addEventListener('change', fromTimestamp);
+  dateInput.addEventListener('input', fromDate);
+
+  document.getElementById('tsNow')?.addEventListener('click', () => {
+    tsUnit.value = 's';
+    tsInput.value = String(Math.floor(Date.now() / 1000));
+    fromTimestamp();
+  });
+</script>

@@ -1,0 +1,78 @@
+---
+import UtilityLayout from '../../layouts/UtilityLayout.astro';
+---
+<UtilityLayout title="Hash Generator" description="Generate SHA-1, SHA-256, or SHA-512 hashes of text, computed locally via the Web Crypto API.">
+  <div class="card">
+    <label for="input" class="font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">Input text</label>
+    <textarea id="input" rows="5" class="mt-1.5 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-bg-primary p-4 font-mono text-sm" placeholder="Type text to hash…"></textarea>
+
+    <div class="mt-5 space-y-4">
+      <div>
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">SHA-1</span>
+          <button class="copy-hash text-xs text-accent-cyan hover:underline" data-target="sha1">Copy</button>
+        </div>
+        <p id="sha1" class="mt-1 break-all rounded-lg bg-bg-secondary p-3 font-mono text-xs text-text-primary">—</p>
+      </div>
+      <div>
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">SHA-256</span>
+          <button class="copy-hash text-xs text-accent-cyan hover:underline" data-target="sha256">Copy</button>
+        </div>
+        <p id="sha256" class="mt-1 break-all rounded-lg bg-bg-secondary p-3 font-mono text-xs text-text-primary">—</p>
+      </div>
+      <div>
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">SHA-512</span>
+          <button class="copy-hash text-xs text-accent-cyan hover:underline" data-target="sha512">Copy</button>
+        </div>
+        <p id="sha512" class="mt-1 break-all rounded-lg bg-bg-secondary p-3 font-mono text-xs text-text-primary">—</p>
+      </div>
+    </div>
+    <p class="mt-4 text-xs text-text-secondary-light dark:text-text-secondary">
+      MD5 isn't offered here — it's not part of the Web Crypto API and is
+      cryptographically broken. If you need it specifically for compatibility
+      with a legacy system (not for anything security-sensitive), most
+      language standard libraries have it built in.
+    </p>
+  </div>
+</UtilityLayout>
+
+<script>
+  const input = document.getElementById('input') as HTMLTextAreaElement;
+
+  async function hash(algo: string, text: string): Promise<string> {
+    const data = new TextEncoder().encode(text);
+    const buf = await crypto.subtle.digest(algo, data);
+    return Array.from(new Uint8Array(buf))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+
+  async function update() {
+    const text = input.value;
+    if (!text) {
+      ['sha1', 'sha256', 'sha512'].forEach((id) => {
+        document.getElementById(id)!.textContent = '—';
+      });
+      return;
+    }
+    document.getElementById('sha1')!.textContent = await hash('SHA-1', text);
+    document.getElementById('sha256')!.textContent = await hash('SHA-256', text);
+    document.getElementById('sha512')!.textContent = await hash('SHA-512', text);
+  }
+
+  input.addEventListener('input', update);
+
+  document.querySelectorAll('.copy-hash').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const target = (btn as HTMLElement).dataset.target!;
+      const value = document.getElementById(target)!.textContent;
+      if (!value || value === '—') return;
+      await navigator.clipboard.writeText(value);
+      const original = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(() => (btn.textContent = original), 1500);
+    });
+  });
+</script>

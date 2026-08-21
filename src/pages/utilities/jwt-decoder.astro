@@ -1,0 +1,101 @@
+---
+import UtilityLayout from '../../layouts/UtilityLayout.astro';
+---
+<UtilityLayout title="JWT Decoder" description="Decode a JWT's header and payload. Runs entirely client-side — the token never leaves your browser.">
+  <div class="card">
+    <label for="jwtInput" class="font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">Token</label>
+    <textarea
+      id="jwtInput"
+      rows="4"
+      class="mt-1.5 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-bg-primary p-4 font-mono text-xs"
+      placeholder="Paste a JWT (eyJhbGciOi...)"
+    ></textarea>
+
+    <div id="errorBox" class="hidden mt-4 rounded-lg border-l-4 border-state-error bg-state-error/10 p-3 text-sm text-state-error"></div>
+
+    <div id="results" class="hidden mt-6 space-y-6">
+      <div>
+        <div class="flex items-center justify-between">
+          <h3 class="font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">Header</h3>
+        </div>
+        <pre id="headerOut" class="mt-1.5 overflow-x-auto rounded-lg bg-bg-secondary p-4 text-xs text-text-primary"></pre>
+      </div>
+      <div>
+        <h3 class="font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">Payload</h3>
+        <pre id="payloadOut" class="mt-1.5 overflow-x-auto rounded-lg bg-bg-secondary p-4 text-xs text-text-primary"></pre>
+      </div>
+      <div id="claimsBox" class="hidden rounded-lg border-l-4 border-accent-cyan bg-accent-cyan/5 p-3 text-sm"></div>
+      <p class="text-xs text-text-secondary-light dark:text-text-secondary">
+        Note: this only decodes the token — it does not verify the signature.
+        A decodable token is not the same as a valid one.
+      </p>
+    </div>
+  </div>
+</UtilityLayout>
+
+<script>
+  const input = document.getElementById('jwtInput') as HTMLTextAreaElement;
+  const errorBox = document.getElementById('errorBox') as HTMLElement;
+  const results = document.getElementById('results') as HTMLElement;
+  const headerOut = document.getElementById('headerOut') as HTMLElement;
+  const payloadOut = document.getElementById('payloadOut') as HTMLElement;
+  const claimsBox = document.getElementById('claimsBox') as HTMLElement;
+
+  function base64UrlDecode(str: string): string {
+    let base64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (base64.length % 4) base64 += '=';
+    const binary = atob(base64);
+    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  function showError(msg: string) {
+    errorBox.textContent = msg;
+    errorBox.classList.remove('hidden');
+    results.classList.add('hidden');
+  }
+
+  function decode() {
+    const token = input.value.trim();
+    errorBox.classList.add('hidden');
+    if (!token) {
+      results.classList.add('hidden');
+      return;
+    }
+
+    const parts = token.split('.');
+    if (parts.length < 2) {
+      showError('That doesn\u2019t look like a JWT — expected a header.payload.signature structure.');
+      return;
+    }
+
+    try {
+      const header = JSON.parse(base64UrlDecode(parts[0]));
+      const payload = JSON.parse(base64UrlDecode(parts[1]));
+      headerOut.textContent = JSON.stringify(header, null, 2);
+      payloadOut.textContent = JSON.stringify(payload, null, 2);
+
+      const claimNotes: string[] = [];
+      if (payload.exp) {
+        const expDate = new Date(payload.exp * 1000);
+        const expired = expDate.getTime() < Date.now();
+        claimNotes.push(`exp: ${expDate.toISOString()} (${expired ? 'expired' : 'valid'})`);
+      }
+      if (payload.iat) {
+        claimNotes.push(`iat: ${new Date(payload.iat * 1000).toISOString()}`);
+      }
+      if (claimNotes.length) {
+        claimsBox.textContent = claimNotes.join('  ·  ');
+        claimsBox.classList.remove('hidden');
+      } else {
+        claimsBox.classList.add('hidden');
+      }
+
+      results.classList.remove('hidden');
+    } catch {
+      showError('Couldn\u2019t decode that token — check that it\u2019s a complete, unmodified JWT.');
+    }
+  }
+
+  input.addEventListener('input', decode);
+</script>

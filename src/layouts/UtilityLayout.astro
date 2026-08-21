@@ -1,0 +1,25 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  eyebrow?: string;
+}
+const { title, description, eyebrow = '// dev utilities' } = Astro.props;
+---
+<BaseLayout title={title} description={description}>
+  <section class="mx-auto max-w-3xl px-6 py-16">
+    <span class="section-eyebrow">{eyebrow}</span>
+    <h1 class="text-3xl font-bold sm:text-4xl">{title}</h1>
+    <p class="mt-3 text-text-secondary-light dark:text-text-secondary">{description}</p>
+
+    <div class="mt-8">
+      <slot />
+    </div>
+
+    <div class="mt-12 border-t border-slate-200 dark:border-slate-800 pt-6">
+      <a href="/utilities/" class="text-sm text-accent-cyan hover:underline">← All utilities</a>
+    </div>
+  </section>
+</BaseLayout>

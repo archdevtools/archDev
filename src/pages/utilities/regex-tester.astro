@@ -1,0 +1,78 @@
+---
+import UtilityLayout from '../../layouts/UtilityLayout.astro';
+---
+<UtilityLayout title="Regex Tester" description="Test a regular expression against sample text, with matches highlighted, entirely in your browser.">
+  <div class="card">
+    <div class="flex flex-wrap items-center gap-3">
+      <span class="font-mono text-text-secondary-light dark:text-text-secondary">/</span>
+      <input id="pattern" type="text" placeholder="[a-z]+@[a-z]+\.com" class="flex-1 min-w-[200px] rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 font-mono text-sm" />
+      <span class="font-mono text-text-secondary-light dark:text-text-secondary">/</span>
+      <input id="flags" type="text" value="g" placeholder="flags" class="w-20 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 font-mono text-sm" />
+    </div>
+    <p id="errorMsg" class="mt-2 text-sm text-state-error"></p>
+
+    <label for="testText" class="mt-5 block font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">Test string</label>
+    <textarea id="testText" rows="6" class="mt-1.5 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-bg-primary p-4 font-mono text-sm" placeholder="Paste text to test the pattern against…"></textarea>
+
+    <h3 class="mt-5 font-mono text-xs uppercase tracking-wide text-text-secondary-light dark:text-text-secondary">
+      Matches (<span id="matchCount">0</span>)
+    </h3>
+    <div id="highlighted" class="mt-1.5 whitespace-pre-wrap rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-bg-primary p-4 font-mono text-sm"></div>
+  </div>
+</UtilityLayout>
+
+<script>
+  const pattern = document.getElementById('pattern') as HTMLInputElement;
+  const flags = document.getElementById('flags') as HTMLInputElement;
+  const testText = document.getElementById('testText') as HTMLTextAreaElement;
+  const errorMsg = document.getElementById('errorMsg') as HTMLElement;
+  const highlighted = document.getElementById('highlighted') as HTMLElement;
+  const matchCount = document.getElementById('matchCount') as HTMLElement;
+
+  function escapeHtml(s: string): string {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function run() {
+    errorMsg.textContent = '';
+    const text = testText.value;
+    if (!pattern.value || !text) {
+      highlighted.innerHTML = escapeHtml(text);
+      matchCount.textContent = '0';
+      return;
+    }
+
+    let re: RegExp;
+    try {
+      // Ensure 'g' so we can iterate all matches for highlighting, regardless of user's flags
+      const userFlags = flags.value.replace(/g/g, '');
+      re = new RegExp(pattern.value, userFlags + 'g');
+    } catch (e) {
+      errorMsg.textContent = e instanceof Error ? e.message : 'Invalid pattern.';
+      highlighted.innerHTML = escapeHtml(text);
+      matchCount.textContent = '0';
+      return;
+    }
+
+    let lastIndex = 0;
+    let count = 0;
+    let out = '';
+    let match: RegExpExecArray | null;
+    let guard = 0;
+
+    while ((match = re.exec(text)) !== null && guard < 5000) {
+      guard++;
+      count++;
+      out += escapeHtml(text.slice(lastIndex, match.index));
+      out += `<mark class="bg-accent-purple/30 text-inherit rounded px-0.5">${escapeHtml(match[0])}</mark>`;
+      lastIndex = match.index + match[0].length;
+      if (match[0].length === 0) re.lastIndex++; // avoid infinite loop on zero-length matches
+    }
+    out += escapeHtml(text.slice(lastIndex));
+
+    highlighted.innerHTML = out || escapeHtml(text);
+    matchCount.textContent = String(count);
+  }
+
+  [pattern, flags, testText].forEach((el) => el.addEventListener('input', run));
+</script>
